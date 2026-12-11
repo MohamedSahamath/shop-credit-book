@@ -1,8 +1,8 @@
-import { initializeApp, getApps, getApp } from "firebase/app";
-// @ts-ignore - getReactNativePersistence exists in the React Native build of Firebase
-import { initializeAuth, getAuth, getReactNativePersistence } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { getApp, getApps, initializeApp } from "firebase/app";
+import * as FirebaseAuth from "firebase/auth";
+import { getFirestore } from "firebase/firestore";
+import { Platform } from "react-native";
 
 const firebaseConfig = {
   apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY,
@@ -13,13 +13,20 @@ const firebaseConfig = {
   appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID,
 };
 
-// Avoid initializing Firebase twice (happens during hot reload)
 const isFirstInit = getApps().length === 0;
 const app = isFirstInit ? initializeApp(firebaseConfig) : getApp();
 
-// Auth with AsyncStorage so the user stays logged in after closing the app
-export const auth = isFirstInit
-  ? initializeAuth(app, { persistence: getReactNativePersistence(AsyncStorage) })
-  : getAuth(app);
+const getReactNativePersistence = (FirebaseAuth as any).getReactNativePersistence;
 
+function createAuth() {
+  if (!isFirstInit) return FirebaseAuth.getAuth(app);
+  if (Platform.OS !== "web" && typeof getReactNativePersistence === "function") {
+    return FirebaseAuth.initializeAuth(app, {
+      persistence: getReactNativePersistence(AsyncStorage),
+    });
+  }
+  return FirebaseAuth.getAuth(app);
+}
+
+export const auth = createAuth();
 export const db = getFirestore(app);
