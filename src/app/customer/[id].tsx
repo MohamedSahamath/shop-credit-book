@@ -1,13 +1,15 @@
-import { useEffect } from "react";
-import { View, Text, FlatList, Pressable, StyleSheet } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { useCustomerStore } from "../../store/customerStore";
-import { useEntryStore } from "../../store/entryStore";
+import { useEffect } from "react";
+import { FlatList, Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import Button from "../../components/Button";
 import EmptyState from "../../components/EmptyState";
-import { confirmAction } from "../../utils/confirm";
-import { formatMoney, formatDate } from "../../utils/format";
 import { colors, spacing } from "../../constants/theme";
+import { useAuthStore } from "../../store/authStore";
+import { useCustomerStore } from "../../store/customerStore";
+import { useEntryStore } from "../../store/entryStore";
+import { confirmAction } from "../../utils/confirm";
+import { formatDate, formatMoney } from "../../utils/format";
+
 
 export default function CustomerDetailScreen() {
   const router = useRouter();
@@ -29,6 +31,15 @@ export default function CustomerDetailScreen() {
   if (!customer) return <EmptyState message="Customer not found." />;
 
   const owes = customer.balance > 0;
+  const shopName = useAuthStore.getState().user?.displayName || "our shop";
+  const sendReminder = () => {
+    const message =
+      `Hi ${customer.name}, this is a friendly reminder from ${shopName}. ` +
+      `Your current balance is ${formatMoney(customer.balance)}. ` +
+      `Please settle it when possible. Thank you!`;
+    const phone = "94" + customer.phone.substring(1);
+    Linking.openURL(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`);
+  };
 
   const openEntryForm = (type: "credit" | "payment") =>
     router.push({ pathname: "/entry-form", params: { customerId: customer.id, type } });
@@ -48,8 +59,10 @@ export default function CustomerDetailScreen() {
   const header = (
     <View>
       <View style={[styles.balanceCard, { backgroundColor: owes ? colors.danger : colors.primary }]}>
-        <Text style={styles.balanceLabel}>{owes ? "Owes the shop" : "All settled"}</Text>
-        <Text style={styles.balanceAmount}>{formatMoney(customer.balance)}</Text>
+        <Text style={styles.balanceLabel}>
+          {owes ? "Owes the shop" : customer.balance < 0 ? "Paid in advance" : "All settled"}
+        </Text>
+        <Text style={styles.balanceAmount}>{formatMoney(Math.abs(customer.balance))}</Text>
         <Text style={styles.phone}>📞 {customer.phone}</Text>
         {customer.note ? <Text style={styles.note}>{customer.note}</Text> : null}
       </View>
@@ -62,6 +75,9 @@ export default function CustomerDetailScreen() {
           <Button title="+ Payment" onPress={() => openEntryForm("payment")} />
         </View>
       </View>
+      {owes && (
+        <Button title="💬 Send WhatsApp Reminder" variant="outline" onPress={sendReminder} />
+      )}
 
       <View style={styles.row}>
         <View style={styles.half}>

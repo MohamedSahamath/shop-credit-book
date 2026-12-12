@@ -1,6 +1,6 @@
-import { Pressable, View, Text, StyleSheet } from "react-native";
-import { Customer } from "../types";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors, spacing } from "../constants/theme";
+import { Customer } from "../types";
 import { formatMoney } from "../utils/format";
 
 type Props = {
@@ -26,7 +26,11 @@ export default function CustomerCard({ customer, onPress }: Props) {
       </View>
 
       <Text style={[styles.balance, { color: owes ? colors.danger : colors.primary }]}>
-        {owes ? formatMoney(customer.balance) : "Settled"}
+                {owes
+          ? formatMoney(customer.balance)
+          : customer.balance < 0
+            ? `Advance ${formatMoney(-customer.balance)}`
+            : "Settled"}
       </Text>
     </Pressable>
   );
