@@ -9,7 +9,7 @@ Shop owners can record what customers buy on credit, record payments, see who ow
 
 ## 📱 Download the APK
 
-✏️ **[Download Android APK](https://expo.dev/accounts/sahamath/projects/shop-credit-book/builds/165f8e46-2abc-483d-8c17-78af95b4d5df)**
+✏️ **[Download Android APK](https://expo.dev/accounts/sahamath/projects/shop-credit-book/builds/2447d788-1073-46ee-a8c5-8e74ace2c4e2)**
 
 ---
 
@@ -36,18 +36,6 @@ In many small shops, customers buy goods on credit and pay later. Shop owners wr
 - 🔄 **Pull to refresh** on lists.
 - 💬 **WhatsApp reminder**: opens WhatsApp with a ready-made payment reminder for the customer (native device integration).
 - 🔒 **Secure data**: Firestore security rules make sure each shop owner can only access their own data.
-
----
-
-## 📸 Screenshots
-
-| Login | Home | Customers |
-|---|---|---|
-| ![Login](screenshots/login.png) | ![Home](screenshots/home.png) | ![Customers](screenshots/customers.png) |
-
-| Customer Detail | Add Entry | Profile |
-|---|---|---|
-| ![Customer Detail](screenshots/customer-detail.png) | ![Add Entry](screenshots/entry-form.png) | ![Profile](screenshots/profile.png) |
 
 ---
 
